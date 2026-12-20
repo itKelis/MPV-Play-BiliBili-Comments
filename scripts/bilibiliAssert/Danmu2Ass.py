@@ -14,7 +14,7 @@ from pickle import TRUE
 import random
 from re import sub, compile
 import sys
-import xml.etree.cElementTree as ET 
+import xml.etree.cElementTree as ET
 import ssl
 import zlib
 from urllib import request
@@ -454,27 +454,27 @@ def getComments(cid,font_size = 25):
     # print(comments[2])
     return comments
 
-def write2file(comments, directory, stage_width, stage_height,reserve_blank=0, font_face=_('(FONT) sans-serif')[7:], font_size=25.0, text_opacity=1.0, duration_marquee=5.0, duration_still=5.0, comment_filter=None, comment_filters_file=None, is_reduce_comments=False, progress_callback=None):
+def write2file(comments, directory, filename, stage_width, stage_height,reserve_blank=0, font_face=_('(FONT) sans-serif')[7:], font_size=25.0, text_opacity=1.0, duration_marquee=5.0, duration_still=5.0, comment_filter=None, comment_filters_file=None, is_reduce_comments=False, progress_callback=None):
     filters_regex = []
-    
+
     if comment_filter and ( comment_filters or comment_filters_file):
         comment_filters = [comment_filter]
         if comment_filters_file:
             with open(comment_filters_file, 'r', encoding='utf-8') as f:
                 d = f.readlines()
                 comment_filters.extend([i.strip() for i in d])
-        
+
         for comment_filter in comment_filters:
             try:
                 if comment_filter:
                     filters_regex.append(compile(comment_filter))
             except:
                 raise ValueError(_('Invalid regular expression: %s') % comment_filter)
-                
-    ass_path = ''.join([directory, '/bilibili.ass'])
+
+    ass_path = ''.join([directory, '/', filename])
 
     if (platform().find('Windows') != -1):
-        ass_path = ''.join([directory, '\\bilibili.ass'])
+        ass_path = ''.join([directory, '\\', filename])
 
     with open(ass_path, 'w', encoding='utf-8', errors='replace') as fo:
         ProcessComments(comments, fo, stage_width, stage_height, reserve_blank, font_face, font_size, text_opacity, duration_marquee, duration_still, filters_regex, is_reduce_comments, progress_callback)
@@ -486,6 +486,7 @@ def main():
     parser = argparse.ArgumentParser()
     #下载弹幕的文件夹
     parser.add_argument('-d','--directory',metavar="",type=str, help='choose where to download sub by default:current directory', default='./')
+    parser.add_argument('-f','--filename',metavar="",type=str, help='choose the danmu filename', default='bilibili.ass')
     # 屏幕画面大小
     # parser.add_argument('-s', '--size', metavar=_('WIDTHxHEIGHT'), required=True, help=_('Stage size in pixels'))
     parser.add_argument('-s', '--size', metavar=_('WIDTHxHEIGHT'), help=_('Stage size in pixels'), type=str, default='1920x1080')
@@ -510,6 +511,7 @@ def main():
     parser.add_argument('cid', metavar=_('CID'), nargs='+', help=_('Video cid to downlad comments'))
     args = parser.parse_args()
     directory = args.directory
+    filename = args.filename
     try:
         width, height = str(args.size).split('x', 1)
         width = int(width)
@@ -518,8 +520,8 @@ def main():
         raise ValueError(_('Invalid stage size: %r') % args.size)
     comments = getComments(args.cid,args.fontsize)
     # print("get scripts folder {}, will download comments on folder subs".format(directory))
-    write2file(comments, directory, width, height, args.protect, args.font, args.fontsize, args.alpha,  args.duration_marquee, args.duration_still, args.filter, args.filter_file, args.reduce)
+    write2file(comments, directory, filename, width, height, args.protect, args.font, args.fontsize, args.alpha,  args.duration_marquee, args.duration_still, args.filter, args.filter_file, args.reduce)
 
 if __name__ == "__main__":
-    
+
     main()

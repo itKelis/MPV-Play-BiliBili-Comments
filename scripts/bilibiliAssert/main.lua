@@ -128,6 +128,7 @@ function Danmaku_process(cid)
 
 	-- get danmaku directory
 	local danmaku_dir = os.getenv("TEMP") or "/tmp/"
+	local danmake_filename = 'bilibili-'..tostring(cid)..'.ass'
 	-- get script directory
 	local directory = mp.get_script_directory()
 	local py_path = utils.join_path(directory, 'Danmu2Ass.py')
@@ -149,6 +150,7 @@ function Danmaku_process(cid)
 		arg = {
 			o.python_path, py_path,
 			'-d', danmaku_dir,
+			'-f', danmake_filename,
 			'-s', '' .. dw .. 'x' .. dh,
 			'-fn', o.fontname,
 			'-fs', o.fontsize,
@@ -163,6 +165,7 @@ function Danmaku_process(cid)
 		arg = {
 			exe_path,
 			'-d', danmaku_dir,
+			'-f', danmake_filename,
 			'-s', '' .. dw .. 'x' .. dh,
 			'-fn', o.fontname,
 			'-fs', o.fontsize,
@@ -184,7 +187,7 @@ function Danmaku_process(cid)
 	}, function(res, val, err)
 		if err == nil
 		then
-			danmu_file = utils.join_path(danmaku_dir, 'bilibili.ass')
+			danmu_file = utils.join_path(danmaku_dir, danmake_filename)
 			load_danmu(danmu_file)
 		else
 			log("处理错误: " .. err)
